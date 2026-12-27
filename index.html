@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Contourpress · Pen plotter studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 22Q2 8 18 4T36 16T20 35T2 22ZM7 21Q7 12 18 9T31 16T20 30T7 21ZM12 20Q12 15 18 14T26 17T20 25T12 20Z"/></svg>Contourpress</div>
+  <span class="sub">PEN PLOTTER STUDIO</span>
+  <button type="button" id="save">Export SVG&nbsp; ↓</button>
+</header>
+<main>
+  <section class="bed" aria-label="Plot preview">
+    <div class="bar"><span id="identity">Study 01 / Rift</span><span id="size"></span></div>
+    <div id="board"><div id="paper"></div><p id="notice" role="status" hidden></p></div>
+    <div class="bar bottom"><div id="inks"></div><label><input type="checkbox" id="moves"> Show travel</label></div>
+  </section>
+  <aside>
+    <div class="row"><h1>Plate settings</h1><button type="button" id="reset">Reset</button></div>
+    <form id="settings">
+    <div class="block">
+      <div class="row"><label for="study">Source</label><select id="study"><option value="rift">01 / Rift</option><option value="dune">02 / Dune</option><option value="orbit">03 / Orbit</option></select></div>
+      <button type="button" id="upload">＋ &nbsp; Open local image</button>
+      <input type="file" accept="image/png,image/jpeg,image/webp" id="photo" hidden>
+      <p id="feedback" role="status">PNG, JPG or WebP · Stays on this device</p>
+    </div>
+    <div class="block">
+      <div class="row"><label for="levels">Contours</label><output for="levels" id="levelOut"></output></div>
+      <input type="range" id="levels" min="3" max="56" value="32">
+      <div class="row"><label for="contrast">Contrast</label><output for="contrast" id="contrastOut"></output></div>
+      <input type="range" id="contrast" min="50" max="180" value="100" step="5">
+      <div class="row"><label for="minLength">Minimum stroke</label><output for="minLength" id="minOut"></output></div>
+      <input type="range" id="minLength" min="0" max="36" step="1" value="3">
+    </div>
+    <div class="block">
+      <div class="row"><label for="palette">Ink set</label><select id="palette"><option value="coast">Coast · 3 pens</option><option value="ember">Ember · 3 pens</option><option value="blueprint">Blueprint · 1 pen</option><option value="carbon">Carbon · 1 pen</option></select></div>
+      <div class="row"><label for="page">Paper</label><select id="page"><option value="A4">A4 landscape</option><option value="portrait">A4 portrait</option><option value="A5">A5 landscape</option><option value="square">200 mm square</option></select></div>
+      <div class="row"><label for="nib">Pen width</label><select id="nib"><option>0.2 mm</option><option selected>0.35 mm</option><option>0.5 mm</option><option>0.8 mm</option></select></div>
+      <label><input type="checkbox" id="sort" checked> Shorten pen travel</label>
+    </div>
+    </form>
+  </aside>
+  <footer aria-live="polite">
+    <div><small>STROKES</small><strong id="count"></strong></div>
+    <div><small>INK PATH</small><strong id="ink"></strong></div>
+    <div><small>PEN UP</small><strong id="travel"></strong></div>
+    <div><small>TRAVEL SAVED</small><strong id="gain"></strong></div>
+  </footer>
+</main>
+<script src="press.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
