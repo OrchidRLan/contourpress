@@ -30,7 +30,7 @@ The greedy pass keeps the first stroke of each layer, chooses the nearer endpoin
 
 Photos stay in the page and are sampled at 320 pixels along the long side. Transparent pixels are composited over white. A [marching squares](https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.find_contours) implementation interpolates the crossings, disambiguates diagonal saddles with the bilinear determinant and stitches by grid edge ID. The three studies use generated scalar fields. Every stroke is a polyline in millimetres, inset by at least 12 mm on each side. The SVG contains layer groups and path data only.
 
-Noisy inputs can produce many tiny loops. Files are capped at 20 MiB, decoded images at 50 MP and output at 3,000 strokes or 180,000 vertices. Reduce contour count or raise the minimum length if you hit the output limit. For more advanced route processing see [vpype linesort](https://vpype.readthedocs.io/en/latest/reference.html#linesort).
+Noisy inputs can produce many tiny loops. Use still images with a standard PNG, WebP, baseline or progressive JPEG header. Files are capped at 20 MiB, declared and decoded dimensions at 50 MP and output at 3,000 strokes or 180,000 vertices. Reduce contour count or raise the minimum length if you hit the output limit. For more advanced route processing see [vpype linesort](https://vpype.readthedocs.io/en/latest/reference.html#linesort).
 
 ## Reproduce
 

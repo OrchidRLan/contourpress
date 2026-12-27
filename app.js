@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const $ = id=>document.getElementById(id);
-  let job=null, photo=null, filename='', pending, generation=0;
+  let loading=false, job=null, photo=null, filename='', pending, generation=0;
   const metres=n=>(n/1000).toFixed(2)+' m';
   function fit(){
     if (!job || !$('paper').firstChild) return;
@@ -40,7 +40,7 @@
       $('paper').replaceChildren();
       $('notice').textContent=err.message; $('notice').hidden=false;
     }
-    $('save').disabled=!job;
+    $('save').disabled=loading || !job;
     $('count').textContent=job?.count??'–';
     $('ink').textContent=job?metres(job.inkMm):'–';
     $('travel').textContent=job?metres(job.travelMm):'–';
@@ -48,13 +48,14 @@
   }
   $('settings').addEventListener('input',e=>{
     if(e.target===$('photo')) return;
+    if(e.target===$('study')) { generation++; loading=false; }
     $('save').disabled=true;
     clearTimeout(pending);
     pending=setTimeout(render,60);
   });
   $('moves').onchange=render;
   $('reset').onclick=()=>{
-    generation++;
+    generation++; loading=false;
     $('settings').reset(); $('moves').checked=false;
     $('feedback').textContent='PNG, JPG or WebP · Stays on this device';
     photo=null; filename='';
@@ -67,10 +68,13 @@
     event.target.value='';
     if(!file) return;
     const request=++generation;
+    loading=true; $('save').disabled=true;
     let url;
     try {
       if (!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024**2)
         throw new Error('Choose a PNG, JPEG or WebP up to 20 MiB.');
+      Press.rasterSize(await file.arrayBuffer(),file.type);
+      if(generation!==request) return;
       const img=new Image();
       url=URL.createObjectURL(file);
       img.src=url;
@@ -92,10 +96,13 @@
       render();
     } catch (err) {
       if(generation===request) $('feedback').textContent=err.name==='EncodingError'?'Could not decode image.':err.message;
-    } finally { if(url) URL.revokeObjectURL(url); }
+    } finally {
+      if(url) URL.revokeObjectURL(url);
+      if(generation===request) { loading=false; $('save').disabled=!job; }
+    }
   };
   $('save').onclick=()=>{
-    if (!job) return;
+    if (!job || loading) return;
     const a=document.createElement('a');
     a.download='contourpress-'+$('study').value+'.svg';
     a.href=URL.createObjectURL(new Blob([Press.svg(job)],{type:'image/svg+xml'}));

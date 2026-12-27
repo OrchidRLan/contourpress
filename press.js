@@ -99,6 +99,39 @@ const Press = (() => {
     return {field:field.map(n=>(n-min)/(max-min)),w,h};
   }
 
+  // Inspect common still-image dimensions before asking the browser to decode.
+  function rasterSize(bytes,mime) {
+    const data=new DataView(bytes);
+    const tag=(i,n)=>String.fromCharCode(...new Uint8Array(bytes,i,n));
+    const u16=(i,le=false)=>data.getUint16(i,le);
+    const u24=i=>u16(i,true)+65536*data.getUint8(i+2);
+    let w,h;
+    if(bytes.byteLength<24) throw new Error('Incomplete image header.');
+    if(mime==='image/png' && data.getUint32(0)===0x89504e47 && tag(12,4)==='IHDR'){
+      w=data.getUint32(16);h=data.getUint32(20);
+    } else if(mime==='image/webp' && tag(0,4)==='RIFF' && tag(8,4)==='WEBP'){
+      if(tag(12,4)==='VP8X' && bytes.byteLength>=30){w=u24(24)+1;h=u24(27)+1;}
+      if(tag(12,4)==='VP8 ' && bytes.byteLength>=30){w=u16(26,true)&16383;h=u16(28,true)&16383;}
+      if(tag(12,4)==='VP8L' && bytes.byteLength>=25){
+        const bits=data.getUint32(21,true);
+        w=(bits&16383)+1;h=((bits>>>14)&16383)+1;
+      }
+    } else if(mime==='image/jpeg' && u16(0)===0xffd8){
+      let i=2;
+      while(i+9<bytes.byteLength && data.getUint8(i)===255){
+        while(i<bytes.byteLength && data.getUint8(i)===255) i++;
+        if(i+8>bytes.byteLength) break;
+        const marker=data.getUint8(i++), len=u16(i);
+        if(len<2 || marker===0xda || marker===0xd9) break;
+        if([0xc0,0xc1,0xc2].includes(marker)){h=u16(i+3);w=u16(i+5);break;}
+        i+=len;
+      }
+    }
+    if(!w || !h) throw new Error('Unsupported image header. Try a still RGB PNG or JPEG.');
+    if(w*h>50000000) throw new Error('Use a smaller image (up to 50 MP).');
+    return [w,h];
+  }
+
   function luminance(rgba) {
     const gray=new Float32Array(rgba.length/4);
     for(let i=0;i<rgba.length;i+=4) {
@@ -158,6 +191,6 @@ const Press = (() => {
     });
     return out.concat('</svg>').join('\n');
   }
-  return {plan,study,svg,contours,length,travel,route,luminance,pages,palettes};
+  return {rasterSize,plan,study,svg,contours,length,travel,route,luminance,pages,palettes};
 })();
 if (typeof module!=='undefined') module.exports=Press;

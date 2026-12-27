@@ -3,6 +3,17 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const p=require('./press');
 
+test('dimension checks precede image decode',()=>{
+  const png=new ArrayBuffer(24), view=new DataView(png);
+  view.setUint32(0,0x89504e47);view.setUint32(12,0x49484452);
+  view.setUint32(16,1200);view.setUint32(20,400);
+  assert.deepEqual(p.rasterSize(png,'image/png'),[1200,400]);
+  view.setUint32(20,100000);
+  assert.throws(()=>p.rasterSize(png,'image/png'),/50 MP/);
+  assert.throws(()=>p.rasterSize(png,'image/webp'));
+  assert.throws(()=>p.rasterSize(new ArrayBuffer(0),'image/jpeg'));
+});
+
 test('flat fields give no spurious boundaries',()=>{
   for(const t of [0,1,2]) assert.deepEqual(p.contours([1,1,1,1],2,2,t),[]);
 });
